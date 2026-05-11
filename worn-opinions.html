@@ -382,6 +382,7 @@ nav{
   <div class="nav-links">
     <button class="nl" onclick="go('voices')">Voices</button>
     <button class="nl" onclick="go('symbols')">Symbols</button>
+    <button class="nl" onclick="go('search')">Sticker Search</button>
     <button class="nl cta" onclick="go('submit')">Your story</button>
   </div>
 </nav>
@@ -502,6 +503,49 @@ nav{
       </div>
     </div>
   </div>
+</div>
+
+
+<!-- SEARCH -->
+<div class="view" id="v-search">
+  <div class="sec-head">
+    <div class="sec-kicker">Worn Opinions — Sticker Search</div>
+    <div class="sec-title">What does it mean?</div>
+    <div style="font-family:'Instrument Serif',serif;font-style:italic;font-size:1rem;color:var(--muted);margin-top:8px;max-width:520px;line-height:1.65;">
+      Type any sticker, pin, patch, or symbol you have seen on campus and find out what it stands for.
+    </div>
+  </div>
+
+  <div style="padding:32px 36px 0;">
+    <div style="display:flex;gap:0;max-width:600px;">
+      <input id="search-input" class="f-in" type="text"
+        placeholder="e.g. abolish ICE, keffiyeh, pride flag, cross..."
+        style="flex:1;font-size:.9rem;padding:14px 18px;border-right:none;"
+        oninput="runSearch()" onkeydown="if(event.key==='Enter')runSearch()">
+      <button onclick="runSearch()"
+        style="background:var(--red);border:1px solid var(--red);color:var(--white);
+               padding:14px 22px;font-family:'Space Mono',monospace;font-size:10px;
+               letter-spacing:.14em;text-transform:uppercase;cursor:crosshair;
+               transition:opacity .15s;white-space:nowrap;"
+        onmouseover="this.style.opacity=.8" onmouseout="this.style.opacity=1">
+        Search
+      </button>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:18px;" id="search-suggestions">
+      <span class="tag" style="cursor:crosshair;" onclick="quickSearch('ICE')">abolish ICE</span>
+      <span class="tag" style="cursor:crosshair;" onclick="quickSearch('keffiyeh')">keffiyeh</span>
+      <span class="tag" style="cursor:crosshair;" onclick="quickSearch('pride')">pride flag</span>
+      <span class="tag" style="cursor:crosshair;" onclick="quickSearch('cross')">cross</span>
+      <span class="tag" style="cursor:crosshair;" onclick="quickSearch('israel')">pro-israel</span>
+      <span class="tag" style="cursor:crosshair;" onclick="quickSearch('environment')">environment</span>
+      <span class="tag" style="cursor:crosshair;" onclick="quickSearch('modest')">modest dress</span>
+      <span class="tag" style="cursor:crosshair;" onclick="quickSearch('pins')">enamel pins</span>
+      <span class="tag" style="cursor:crosshair;" onclick="quickSearch('stickers')">laptop stickers</span>
+    </div>
+  </div>
+
+  <div id="search-results" style="padding:28px 36px 80px;"></div>
 </div>
 
 <script>
@@ -677,6 +721,176 @@ function submitForm(){
   document.getElementById("sub-form").style.display="none";
   document.getElementById("suc").classList.add("on");
 }
+
+
+// ── STICKER / SYMBOL DICTIONARY ──────────────────────────────────
+const STICKERS = [
+  {
+    name: "Abolish ICE",
+    aliases: ["ice","abolish ice","abolish","ice out","no ice"],
+    category: "Political",
+    catClass: "cat-political",
+    summary: "A call to dismantle U.S. Immigration and Customs Enforcement.",
+    meaning: "The phrase Abolish ICE emerged from immigrant rights activism around 2018 and surged again in 2025 as federal immigration enforcement escalated on campuses and in communities. Wearing this sticker signals opposition to deportation policy and solidarity with undocumented students and families. On campus it is often paired with sanctuary movement organizing.",
+    seenOn: ["laptop lids","tote bags","water bottles","protest signs"],
+    relatedProfile: null
+  },
+  {
+    name: "Keffiyeh",
+    aliases: ["keffiyeh","kufiya","scarf","checkered scarf","palestine scarf","palestinian"],
+    category: "Solidarity",
+    catClass: "cat-faith",
+    summary: "A traditional Arab scarf worn as a symbol of Palestinian solidarity.",
+    meaning: "The keffiyeh is a traditional Palestinian headscarf that became a global symbol of resistance and solidarity during the 20th century. On college campuses since October 2023, wearing one has been a visible act of solidarity with Palestinian civilians during the war in Gaza. Its meaning is contested: for some it represents humanitarian concern, for others it signals political alignment that can feel threatening.",
+    seenOn: ["draped over shoulders","worn as a headscarf","pinned to backpacks"],
+    relatedProfile: null
+  },
+  {
+    name: "Pride Flag",
+    aliases: ["pride","lgbtq","rainbow","pride flag","rainbow flag","trans flag","progress flag"],
+    category: "Identity",
+    catClass: "cat-identity",
+    summary: "A symbol of LGBTQ+ identity, visibility, and community.",
+    meaning: "The rainbow pride flag has represented LGBTQ+ identity since Harvey Milk and Gilbert Baker created it in 1978. On campus, pride stickers and patches signal both personal identity and a declaration that the wearer considers the space a safe and affirming one. The progress flag, which adds black, brown, pink, light blue, and white stripes, specifically centers trans and BIPOC LGBTQ+ people.",
+    seenOn: ["laptop lids","water bottles","backpack patches","tote bags","dorm doors"],
+    relatedProfile: "dani"
+  },
+  {
+    name: "Cross",
+    aliases: ["cross","crucifix","christian","jesus","faith","christian cross"],
+    category: "Faith & Politics",
+    catClass: "cat-faith",
+    summary: "The central symbol of Christianity, worn as an expression of faith.",
+    meaning: "Wearing a cross on campus is a declaration of Christian faith in a space where religion is not always assumed or centered. For many students it is a grounding object — a daily reminder of personal belief carried into secular environments. It can signal community to other Christians and is one of the oldest and most widely recognized symbols of religious identity in the world.",
+    seenOn: ["necklaces","earrings","pins","patches","tote bags"],
+    relatedProfile: "chris"
+  },
+  {
+    name: "Pro-Israel / Stand With Israel",
+    aliases: ["israel","pro israel","stand with israel","bring them home","star of david","mitzpeh","zionist"],
+    category: "Faith & Politics",
+    catClass: "cat-faith",
+    summary: "Symbols of solidarity with Israel and Jewish identity on campus.",
+    meaning: "Since the October 7, 2023 Hamas attacks on Israel and the subsequent war in Gaza, pro-Israel stickers and pins have become highly visible on campuses where the conflict is a constant subject of debate. For Jewish and Israeli students, these stickers are often expressions of identity, grief, and solidarity. The yellow ribbon reading Bring Them Home refers to Israeli hostages held in Gaza.",
+    seenOn: ["laptop lids","tote bags","pins","backpacks","jackets"],
+    relatedProfile: "ava"
+  },
+  {
+    name: "Environmentalism",
+    aliases: ["environment","climate","planet","support your local planet","climate change","sustainability","green","nature"],
+    category: "Identity",
+    catClass: "cat-identity",
+    summary: "Stickers expressing environmental values and climate consciousness.",
+    meaning: "Environmental stickers on water bottles and laptops signal a commitment to sustainability that goes beyond the object itself. For Gen Z students, environmentalism is often a core identity marker rather than a single-issue position. Phrases like Support Your Local Planet and imagery of mountains, bears, and natural landscapes communicate a worldview centered on ecological responsibility.",
+    seenOn: ["water bottles","laptop lids","reusable bags","bikes"],
+    relatedProfile: "maya"
+  },
+  {
+    name: "Modest Dress",
+    aliases: ["modest","tzniut","tznius","skirt","long skirt","modesty","jewish dress","religious dress"],
+    category: "Faith & Politics",
+    catClass: "cat-faith",
+    summary: "Clothing that expresses religious identity through intentional coverage.",
+    meaning: "Modest dress, known in Jewish tradition as tzniut, is a practice of dressing in ways that reflect inner values outwardly. On a college campus it stands out because it signals a commitment that travels into every secular space the wearer enters. Modest dress is not only Jewish — it is also practiced by Muslim, Christian, and other religious students — and functions as a form of daily identity expression that does not require words.",
+    seenOn: ["long skirts","high necklines","covered arms","headscarves"],
+    relatedProfile: "abigail"
+  },
+  {
+    name: "Enamel Pins",
+    aliases: ["pin","pins","enamel pin","button pin","badge","lapel pin"],
+    category: "Identity",
+    catClass: "cat-identity",
+    summary: "Small collectible pins worn to express identity, beliefs, and affiliations.",
+    meaning: "Enamel pins became a mainstream form of self-expression in the 2010s and remain one of the most affordable and visible ways to signal identity on a college campus. They can be political, cultural, humorous, or deeply personal. Because they are small and removable, they feel lower-stakes than a tattoo or a protest shirt — but accumulated on a backpack they add up to something that reads as a complete picture of a person.",
+    seenOn: ["backpacks","jackets","tote bags","lanyards","hats"],
+    relatedProfile: "adam"
+  },
+  {
+    name: "Laptop Stickers",
+    aliases: ["laptop","laptop sticker","sticker","macbook","computer sticker","sticker collection"],
+    category: "Identity",
+    catClass: "cat-identity",
+    summary: "A curated collection of stickers that turn a laptop lid into a personal canvas.",
+    meaning: "The stickered laptop has become a signature Gen Z identity object. Unlike clothing, which changes daily, the laptop lid accumulates over years — each sticker added intentionally, rarely removed. The result is a layered, datable record of who someone has been and what they have cared about. Political stickers sit next to band logos next to inside jokes, creating a kind of visual autobiography that moves through every space the owner enters.",
+    seenOn: ["MacBooks","Chromebooks","PC laptops","tablet covers"],
+    relatedProfile: "ava"
+  },
+  {
+    name: "Water Bottle Stickers",
+    aliases: ["water bottle","waterbottle","hydroflask","camelbak","stanley","tumbler","bottle sticker"],
+    category: "Identity",
+    catClass: "cat-identity",
+    summary: "Stickers on reusable water bottles used to express personality and values.",
+    meaning: "The reusable water bottle is itself a statement — a choice to reduce single-use plastic that many Gen Z students make consciously. Stickering it adds another layer: the bottle becomes a portable canvas for identity, values, humor, and affiliation. Unlike a laptop, a water bottle goes everywhere — to the gym, to class, to protests, to dining halls — making its stickers some of the most widely seen on campus.",
+    seenOn: ["CamelBaks","HydroFlasks","Stanley cups","Nalgenes"],
+    relatedProfile: "maya"
+  },
+];
+
+function quickSearch(term) {
+  document.getElementById("search-input").value = term;
+  runSearch();
+}
+
+function runSearch() {
+  const q = document.getElementById("search-input").value.toLowerCase().trim();
+  const container = document.getElementById("search-results");
+
+  if (!q) {
+    container.innerHTML = "";
+    return;
+  }
+
+  const results = STICKERS.filter(s =>
+    s.name.toLowerCase().includes(q) ||
+    s.aliases.some(a => a.includes(q) || q.includes(a)) ||
+    s.summary.toLowerCase().includes(q) ||
+    s.meaning.toLowerCase().includes(q)
+  );
+
+  if (results.length === 0) {
+    container.innerHTML = `
+      <div style="padding:40px 0;text-align:center;">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:2rem;color:var(--muted);letter-spacing:.04em;margin-bottom:8px;">Nothing found</div>
+        <div style="font-family:'Space Mono',monospace;font-size:.78rem;color:var(--muted);line-height:1.75;">
+          We don\'t have that symbol in our dictionary yet.<br>
+          <span style="color:var(--red);cursor:crosshair;" onclick="go(\'submit\')">Submit it as your story →</span>
+        </div>
+      </div>`;
+    return;
+  }
+
+  container.innerHTML = results.map(s => {
+    const profile = s.relatedProfile ? byId[s.relatedProfile] : null;
+    return `
+    <div style="border:1px solid var(--border);margin-bottom:16px;overflow:hidden;max-width:720px;">
+      <div style="padding:22px 26px 0;">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:10px;">
+          <div>
+            <div style="font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:.04em;color:var(--white);line-height:1;">${s.name}</div>
+            <span class="v-cat ${s.catClass}" style="font-size:8px;margin-top:5px;display:inline-block;">${s.category}</span>
+          </div>
+          <div style="font-family:'Instrument Serif',serif;font-style:italic;font-size:.95rem;color:var(--off);line-height:1.55;max-width:340px;padding-top:4px;">${s.summary}</div>
+        </div>
+        <div style="height:1px;background:var(--border);margin:14px 0;"></div>
+        <div style="font-family:'Space Mono',monospace;font-size:.78rem;color:var(--muted);line-height:1.85;margin-bottom:16px;">${s.meaning}</div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:18px;">
+          <span style="font-family:'Space Mono',monospace;font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);">Seen on:</span>
+          ${s.seenOn.map(o => `<span class="tag">${o}</span>`).join("")}
+        </div>
+      </div>
+      ${profile ? `
+      <div style="border-top:1px solid var(--border);padding:14px 26px;display:flex;align-items:center;justify-content:space-between;background:rgba(244,241,230,.03);cursor:crosshair;" onclick="openProfile(\'${s.relatedProfile}\')">
+        <div>
+          <div style="font-family:'Space Mono',monospace;font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px;">See it in the project</div>
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:.04em;color:var(--white);">${profile.name} — ${profile.item}</div>
+        </div>
+        <div style="color:var(--muted);font-size:1.2rem;transition:color .15s;" onmouseover="this.style.color=\'var(--red)\'" onmouseout="this.style.color=\'var(--muted)\'">→</div>
+      </div>` : ""}
+    </div>`;
+  }).join("");
+}
+
 
 renderVoices(); renderSymbols();
 </script>
